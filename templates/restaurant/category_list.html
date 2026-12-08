@@ -1,0 +1,20 @@
+{% extends "restaurant/base.html" %}
+{% block title %}Categories{% endblock %}
+{% block breadcrumb %}Categories{% endblock %}
+{% block content %}
+<section class="page-heading heading-with-action">
+    <div><p class="eyebrow">ORGANISE YOUR MENU</p><h1>Categories</h1><p class="muted">Keep your menu organised and easy to browse.</p></div>
+    <a class="button button-primary" href="{% url 'restaurant:category_create' %}"><span>＋</span> Add category</a>
+</section>
+<section class="content-panel">
+    <div class="table-wrap"><table>
+        <thead><tr><th>CATEGORY</th><th>DESCRIPTION</th><th>MENU ITEMS</th><th></th></tr></thead>
+        <tbody>
+        {% for category in categories %}
+        <tr><td class="table-primary">{{ category.category_name }}</td><td class="muted">{{ category.description|default:"—" }}</td><td><span class="count-pill">{{ category.item_count }} items</span></td><td><div class="inline-actions"><a class="icon-button" href="{% url 'restaurant:category_edit' category.category_id %}" aria-label="Edit category">✎</a><form method="post" action="{% url 'restaurant:category_delete' category.category_id %}" data-confirm="Delete this category? Categories with menu items cannot be deleted.">{% csrf_token %}<button class="icon-button danger-hover" aria-label="Delete category" type="submit">×</button></form></div></td></tr>
+        {% empty %}<tr><td colspan="4"><div class="empty-state"><strong>No categories yet</strong><span>Add a category to start organising your menu.</span></div></td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% include "restaurant/pagination.html" with page_obj=categories %}
+{% endblock %}

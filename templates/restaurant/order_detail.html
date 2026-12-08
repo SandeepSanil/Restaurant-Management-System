@@ -1,0 +1,30 @@
+{% extends "restaurant/base.html" %}
+{% block title %}Order #{{ order.order_id }}{% endblock %}
+{% block breadcrumb %}Order #{{ order.order_id }}{% endblock %}
+{% block content %}
+<section class="page-heading heading-with-action">
+    <div><p class="eyebrow">ORDER DETAILS</p><h1>Order #{{ order.order_id }}</h1><p class="muted">Placed {{ order.order_date|date:"d F Y · H:i"|default:"date unavailable" }}</p></div>
+    <div class="heading-actions"><a class="button button-light" href="{% url 'restaurant:invoice' order.order_id %}">View invoice</a><a class="button button-dark" href="{% url 'restaurant:orders' %}">All orders</a></div>
+</section>
+<div class="order-detail-layout">
+    <section class="content-panel">
+        <div class="panel-heading"><div><h2>Order items</h2><p class="muted">Items and quantities on this order</p></div><span class="badge badge-{{ order.order_status|lower }}">{{ order.order_status|default:"Unknown" }}</span></div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>ITEM</th><th>UNIT PRICE</th><th>QUANTITY</th><th>SUBTOTAL</th></tr></thead>
+            <tbody>{% for line in items %}<tr><td class="table-primary">{{ line.item.item_name }}</td><td>₹{{ line.price|floatformat:2 }}</td><td>{{ line.quantity }}</td><td class="amount">₹{{ line.subtotal|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="4" class="muted">No order items recorded.</td></tr>{% endfor %}</tbody>
+            <tfoot><tr><td colspan="3" class="table-primary">Total</td><td class="amount total-cell">₹{{ order.total_amount|floatformat:2 }}</td></tr></tfoot>
+        </table></div>
+    </section>
+    <aside class="order-side-column">
+        <section class="content-panel detail-card"><h2>Customer</h2><a class="customer-name-link" href="{% if order.customer %}{% url 'restaurant:customer_detail' order.customer.customer_id %}{% else %}#{% endif %}">{{ order.customer.customer_name|default:"Walk-in customer" }}</a><p class="muted">{{ order.customer.phone|default:"No phone number" }}</p><p class="muted">{{ order.customer.email|default:"" }}</p></section>
+        <section class="content-panel detail-card"><h2>Update status</h2>
+            {% if order.order_status == "Pending" %}
+                <form method="post" action="{% url 'restaurant:order_status_update' order.order_id %}" class="status-action">{% csrf_token %}<input type="hidden" name="status" value="Preparing"><input type="hidden" name="next" value="restaurant:order_detail"><button class="button button-primary button-full" type="submit">Start preparing</button></form>
+                <form method="post" action="{% url 'restaurant:order_status_update' order.order_id %}" class="status-action" data-confirm="Cancel this pending order?">{% csrf_token %}<input type="hidden" name="status" value="Cancelled"><input type="hidden" name="next" value="restaurant:order_detail"><button class="button button-light button-full" type="submit">Cancel pending order</button></form>
+            {% elif order.order_status == "Preparing" %}
+                <form method="post" action="{% url 'restaurant:order_status_update' order.order_id %}" class="status-action">{% csrf_token %}<input type="hidden" name="status" value="Completed"><input type="hidden" name="next" value="restaurant:order_detail"><button class="button button-primary button-full" type="submit">Mark completed</button></form>
+            {% else %}<p class="muted">This order is {{ order.order_status|lower }}. No further status changes are available.</p>{% endif %}
+        </section>
+    </aside>
+</div>
+{% endblock %}

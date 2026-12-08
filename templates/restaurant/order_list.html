@@ -1,0 +1,28 @@
+{% extends "restaurant/base.html" %}
+{% block title %}Orders{% endblock %}
+{% block breadcrumb %}Orders{% endblock %}
+{% block content %}
+<section class="page-heading heading-with-action">
+    <div><p class="eyebrow">EVERY SERVICE, IN ONE PLACE</p><h1>Orders</h1><p class="muted">Search, track and manage customer orders.</p></div>
+    <a class="button button-primary" href="{% url 'restaurant:order_create' %}"><span>＋</span> Create order</a>
+</section>
+<form class="filter-bar order-filters" method="get">
+    <label class="search-box"><span>⌕</span><input type="search" name="q" value="{{ query }}" placeholder="Order number or customer"></label>
+    <select class="form-control filter-select" name="status"><option value="">All statuses</option>{% for value in statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select>
+    <input class="form-control date-input" type="date" name="date" value="{{ date_value }}" aria-label="Filter by date">
+    <select class="form-control filter-select" name="sort"><option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest first</option><option value="oldest" {% if sort == "oldest" %}selected{% endif %}>Oldest first</option><option value="amount_high" {% if sort == "amount_high" %}selected{% endif %}>Amount: high to low</option><option value="amount_low" {% if sort == "amount_low" %}selected{% endif %}>Amount: low to high</option></select>
+    <button class="button button-dark" type="submit">Apply</button>
+    {% if query or status or date_value %}<a class="button button-light" href="{% url 'restaurant:orders' %}">Clear</a>{% endif %}
+</form>
+<section class="content-panel">
+    <div class="table-wrap"><table>
+        <thead><tr><th>ORDER</th><th>CUSTOMER</th><th>DATE &amp; TIME</th><th>AMOUNT</th><th>STATUS</th><th></th></tr></thead>
+        <tbody>
+        {% for order in orders %}
+        <tr><td><a class="table-primary" href="{% url 'restaurant:order_detail' order.order_id %}">#{{ order.order_id }}</a></td><td>{{ order.customer.customer_name|default:"Walk-in customer" }}</td><td>{{ order.order_date|date:"d M Y · H:i"|default:"—" }}</td><td class="amount">₹{{ order.total_amount|floatformat:2 }}</td><td><span class="badge badge-{{ order.order_status|lower }}">{{ order.order_status|default:"Unknown" }}</span></td><td><a class="icon-link" href="{% url 'restaurant:order_detail' order.order_id %}" aria-label="View order">↗</a></td></tr>
+        {% empty %}<tr><td colspan="6"><div class="empty-state"><strong>No matching orders</strong><span>Adjust your filters or create a new order.</span></div></td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% include "restaurant/pagination.html" with page_obj=orders %}
+{% endblock %}

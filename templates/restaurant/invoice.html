@@ -1,0 +1,14 @@
+{% extends "restaurant/base.html" %}
+{% block title %}Invoice #{{ order.order_id }}{% endblock %}
+{% block breadcrumb %}Invoice #{{ order.order_id }}{% endblock %}
+{% block body_class %}invoice-page{% endblock %}
+{% block content %}
+<div class="invoice-toolbar"><a class="button button-light" href="{% url 'restaurant:order_detail' order.order_id %}">← Back to order</a><button class="button button-primary" type="button" onclick="window.print()">Print invoice</button></div>
+<article class="invoice-sheet">
+    <header class="invoice-header"><div><span class="invoice-brand-mark">P</span><span><strong>PARAGON</strong><small>RESTAURANT MANAGEMENT SYSTEM</small></span></div><span class="invoice-label">INVOICE</span></header>
+    <div class="invoice-meta"><div><span class="eyebrow">BILLED TO</span><h2>{{ order.customer.customer_name|default:"Walk-in customer" }}</h2><p>{{ order.customer.phone|default:"" }}</p><p>{{ order.customer.email|default:"" }}</p><p>{{ order.customer.address|default:"" }}</p></div><div class="invoice-number"><span>INVOICE NUMBER</span><strong>#{{ order.order_id }}</strong><span>DATE ISSUED</span><strong>{{ order.order_date|date:"d M Y, H:i"|default:"—" }}</strong></div></div>
+    <div class="table-wrap"><table class="invoice-table"><thead><tr><th>ITEM DESCRIPTION</th><th>UNIT PRICE</th><th>QTY</th><th>SUBTOTAL</th></tr></thead><tbody>{% for line in items %}<tr><td class="table-primary">{{ line.item.item_name }}</td><td>₹{{ line.price|floatformat:2 }}</td><td>{{ line.quantity }}</td><td class="amount">₹{{ line.subtotal|floatformat:2 }}</td></tr>{% endfor %}</tbody></table></div>
+    <div class="invoice-total"><div><span>Subtotal</span><strong>₹{{ order.total_amount|floatformat:2 }}</strong></div><div><span>Tax / discount</span><strong>—</strong></div><div class="invoice-grand-total"><span>Amount due</span><strong>₹{{ order.total_amount|floatformat:2 }}</strong></div></div>
+    <footer class="invoice-footer"><strong>Thank you for dining with us.</strong><span>We look forward to welcoming you again.</span><small>Order #{{ order.order_id }} · {{ order.order_status|default:"" }}</small></footer>
+</article>
+{% endblock %}

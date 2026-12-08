@@ -1,0 +1,21 @@
+{% extends "restaurant/base.html" %}
+{% block title %}Customers{% endblock %}
+{% block breadcrumb %}Customers{% endblock %}
+{% block content %}
+<section class="page-heading heading-with-action">
+    <div><p class="eyebrow">PEOPLE WHO MAKE IT SPECIAL</p><h1>Customers</h1><p class="muted">Customer details and their restaurant history.</p></div>
+    <a class="button button-primary" href="{% url 'restaurant:customer_create' %}"><span>＋</span> Add customer</a>
+</section>
+<form class="filter-bar" method="get"><label class="search-box"><span>⌕</span><input type="search" name="q" value="{{ query }}" placeholder="Search by name or phone"></label><button class="button button-dark" type="submit">Search</button>{% if query %}<a class="button button-light" href="{% url 'restaurant:customers' %}">Clear</a>{% endif %}</form>
+<section class="content-panel">
+    <div class="table-wrap"><table>
+        <thead><tr><th>CUSTOMER</th><th>PHONE</th><th>EMAIL</th><th>ORDERS</th><th></th></tr></thead>
+        <tbody>
+        {% for customer in customers %}
+        <tr><td><a class="table-primary" href="{% url 'restaurant:customer_detail' customer.customer_id %}">{{ customer.customer_name }}</a></td><td>{{ customer.phone|default:"—" }}</td><td>{{ customer.email|default:"—" }}</td><td><span class="count-pill">{{ customer.order_count }}</span></td><td><a class="icon-link" href="{% url 'restaurant:customer_detail' customer.customer_id %}" aria-label="View customer">↗</a></td></tr>
+        {% empty %}<tr><td colspan="5"><div class="empty-state"><strong>No customers found</strong><span>Try a different search or add a new customer.</span></div></td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% include "restaurant/pagination.html" with page_obj=customers %}
+{% endblock %}

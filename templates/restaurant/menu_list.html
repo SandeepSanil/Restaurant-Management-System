@@ -1,0 +1,31 @@
+{% extends "restaurant/base.html" %}
+{% block title %}Menu{% endblock %}
+{% block breadcrumb %}Menu{% endblock %}
+{% block content %}
+<section class="page-heading heading-with-action">
+    <div><p class="eyebrow">YOUR FOOD &amp; DRINKS</p><h1>Menu</h1><p class="muted">Manage items, prices, categories and availability.</p></div>
+    <a class="button button-primary" href="{% url 'restaurant:menu_create' %}"><span>＋</span> Add menu item</a>
+</section>
+<form class="filter-bar" method="get">
+    <label class="search-box"><span>⌕</span><input type="search" name="q" value="{{ query }}" placeholder="Search menu items"></label>
+    <select name="category" class="form-control filter-select"><option value="">All categories</option>{% for category in categories %}<option value="{{ category.category_id }}" {% if selected_category == category.category_id|stringformat:"s" %}selected{% endif %}>{{ category.category_name }}</option>{% endfor %}</select>
+    <button class="button button-dark" type="submit">Filter</button>
+    {% if query or selected_category %}<a class="button button-light" href="{% url 'restaurant:menu' %}">Clear</a>{% endif %}
+</form>
+<section class="menu-grid">
+    {% for item in items %}
+    <article class="menu-card">
+        <div class="menu-card-top"><span class="food-placeholder">✳</span><span class="badge {% if item.availability %}badge-available{% else %}badge-unavailable{% endif %}">{% if item.availability %}Available{% else %}Unavailable{% endif %}</span></div>
+        <div class="menu-card-content">
+            <div class="menu-category">{{ item.category.category_name|default:"Uncategorised" }}</div>
+            <h2>{{ item.item_name }}</h2>
+            <p class="menu-description">{{ item.description|default:"A guest favourite from our kitchen." }}</p>
+            <div class="menu-card-bottom"><strong>₹{{ item.price|floatformat:2 }}</strong><div class="inline-actions"><a class="icon-button" href="{% url 'restaurant:menu_edit' item.item_id %}" aria-label="Edit {{ item.item_name }}">✎</a><form method="post" action="{% url 'restaurant:menu_delete' item.item_id %}" data-confirm="Delete this menu item?">{% csrf_token %}<button class="icon-button danger-hover" type="submit" aria-label="Delete {{ item.item_name }}">×</button></form></div></div>
+        </div>
+    </article>
+    {% empty %}
+    <div class="empty-state empty-panel"><strong>No menu items found</strong><span>Try changing your search or add your first item.</span><a class="button button-primary" href="{% url 'restaurant:menu_create' %}">Add menu item</a></div>
+    {% endfor %}
+</section>
+{% include "restaurant/pagination.html" with page_obj=items %}
+{% endblock %}

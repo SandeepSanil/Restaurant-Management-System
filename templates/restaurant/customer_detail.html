@@ -1,0 +1,16 @@
+{% extends "restaurant/base.html" %}
+{% block title %}{{ customer.customer_name }}{% endblock %}
+{% block breadcrumb %}Customer details{% endblock %}
+{% block content %}
+<section class="page-heading heading-with-action">
+    <div><p class="eyebrow">CUSTOMER PROFILE</p><h1>{{ customer.customer_name }}</h1><p class="muted">{{ customer.email|default:"No email provided" }} · {{ customer.phone|default:"No phone provided" }}</p></div>
+    <div class="heading-actions"><a class="button button-light" href="{% url 'restaurant:customer_edit' customer.customer_id %}">Edit details</a><form method="post" action="{% url 'restaurant:customer_delete' customer.customer_id %}" data-confirm="Delete this customer? Customers with orders cannot be deleted.">{% csrf_token %}<button class="button button-danger" type="submit">Delete</button></form></div>
+</section>
+<section class="detail-grid">
+    <article class="content-panel detail-card"><h2>Contact information</h2><dl class="detail-list"><dt>Full name</dt><dd>{{ customer.customer_name }}</dd><dt>Phone</dt><dd>{{ customer.phone|default:"—" }}</dd><dt>Email</dt><dd>{{ customer.email|default:"—" }}</dd><dt>Address</dt><dd>{{ customer.address|default:"—" }}</dd></dl></article>
+    <article class="content-panel detail-card"><div class="panel-heading"><div><h2>Order history</h2><p class="muted">Orders placed by this customer</p></div><span class="count-pill">{{ orders.paginator.count }} orders</span></div>
+        <div class="order-history-list">{% for order in orders %}<a href="{% url 'restaurant:order_detail' order.order_id %}" class="history-row"><span><strong>Order #{{ order.order_id }}</strong><small>{{ order.order_date|date:"d M Y, H:i"|default:"—" }}</small></span><span class="history-end"><strong>₹{{ order.total_amount|floatformat:2 }}</strong><span class="badge badge-{{ order.order_status|lower }}">{{ order.order_status|default:"Unknown" }}</span></span></a>{% empty %}<div class="empty-state"><strong>No orders yet</strong></div>{% endfor %}</div>
+    </article>
+</section>
+{% include "restaurant/pagination.html" with page_obj=orders %}
+{% endblock %}

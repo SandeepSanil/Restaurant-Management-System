@@ -1,0 +1,41 @@
+{% extends "restaurant/base.html" %}
+{% block title %}New order{% endblock %}
+{% block breadcrumb %}New order{% endblock %}
+{% block content %}
+<section class="page-heading"><p class="eyebrow">A FRESH ORDER</p><h1>Create an order</h1><p class="muted">Choose a customer and add menu items to their order.</p></section>
+{% if error %}<div class="message message-error">{{ error }}</div>{% endif %}
+<form method="post" id="order-form">
+    {% csrf_token %}
+    <div class="order-builder">
+        <section class="content-panel builder-customer">
+            <div class="section-title"><span class="step-number">01</span><div><h2>Customer</h2><p class="muted">Who is this order for?</p></div></div>
+            <label class="field-label" for="customer-select">Select customer <span class="required-mark">*</span></label>
+            <select class="form-control" id="customer-select" name="customer" required>
+                <option value="">Choose a customer</option>
+                {% for customer in customers %}<option value="{{ customer.customer_id }}" {% if request.POST.customer == customer.customer_id|stringformat:"s" %}selected{% endif %}>{{ customer.customer_name }}{% if customer.phone %} · {{ customer.phone }}{% endif %}</option>{% endfor %}
+            </select>
+            <p class="field-help">Need a new customer? <a href="{% url 'restaurant:customer_create' %}">Add customer</a> in another tab.</p>
+        </section>
+        <section class="content-panel builder-items">
+            <div class="section-title"><span class="step-number">02</span><div><h2>Menu items</h2><p class="muted">Set the quantity for each item.</p></div></div>
+            <div class="table-wrap">
+                <table class="order-menu-table">
+                    <thead><tr><th>ITEM</th><th>CATEGORY</th><th>PRICE</th><th>QUANTITY</th></tr></thead>
+                    <tbody>
+                    {% for item in menu_items %}
+                    <tr class="order-line" data-price="{{ item.price }}">
+                        <td><strong>{{ item.item_name }}</strong><small class="table-subtext">{{ item.description|default:"" }}</small></td>
+                        <td>{{ item.category.category_name|default:"—" }}</td>
+                        <td class="amount">₹{{ item.price|floatformat:2 }}</td>
+                        <td><input class="form-control quantity-input" type="number" name="quantity_{{ item.item_id }}" min="0" step="1" value="0" aria-label="Quantity for {{ item.item_name }}"></td>
+                    </tr>
+                    {% empty %}<tr><td colspan="4"><div class="empty-state"><strong>No available menu items</strong><span>Enable an item in menu management before ordering.</span></div></td></tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="order-summary-bar"><span>Estimated total <small>Prices are shown as listed; no tax or discount applied.</small></span><strong id="order-total">₹0.00</strong></div>
+        </section>
+    </div>
+    <div class="form-actions"><a class="button button-light" href="{% url 'restaurant:orders' %}">Cancel</a><button class="button button-primary" type="submit" {% if not menu_items %}disabled{% endif %}>Place order <span>→</span></button></div>
+</form>
+{% endblock %}

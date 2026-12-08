@@ -1,0 +1,57 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Overview{% endblock %} · Paragon Restaurant Management System</title>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<div class="app-shell">
+    <aside class="sidebar">
+        <a class="brand" href="{% url 'restaurant:dashboard' %}">
+            <span class="brand-mark">P</span>
+            <span><strong>PARAGON</strong><small>RESTAURANT MANAGEMENT SYSTEM</small></span>
+        </a>
+        <div class="nav-caption">WORKSPACE</div>
+        <nav class="side-nav">
+            <a href="{% url 'restaurant:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><span class="nav-icon">⌂</span>Overview</a>
+            <a href="{% url 'restaurant:orders' %}" class="{% if 'order' in request.resolver_match.url_name %}active{% endif %}"><span class="nav-icon">▤</span>Orders</a>
+            <a href="{% url 'restaurant:order_create' %}"><span class="nav-icon">＋</span>New order</a>
+            <a href="{% url 'restaurant:kitchen' %}" class="{% if request.resolver_match.url_name == 'kitchen' %}active{% endif %}"><span class="nav-icon">♨</span>Kitchen</a>
+            <a href="{% url 'restaurant:menu' %}" class="{% if 'menu' in request.resolver_match.url_name %}active{% endif %}"><span class="nav-icon">◈</span>Menu</a>
+            <a href="{% url 'restaurant:categories' %}" class="{% if 'categor' in request.resolver_match.url_name %}active{% endif %}"><span class="nav-icon">▦</span>Categories</a>
+            <a href="{% url 'restaurant:customers' %}" class="{% if 'customer' in request.resolver_match.url_name %}active{% endif %}"><span class="nav-icon">♙</span>Customers</a>
+        </nav>
+        <div class="nav-caption nav-caption-bottom">INSIGHTS</div>
+        <nav class="side-nav">
+            <a href="{% url 'restaurant:reports' %}" class="{% if request.resolver_match.url_name == 'reports' %}active{% endif %}"><span class="nav-icon">▥</span>Reports</a>
+        </nav>
+        <div class="sidebar-footer">
+            <span class="online-dot"></span>
+            <span><strong>Service online</strong><small>Connected to restaurant database</small></span>
+        </div>
+    </aside>
+    <main class="main-area">
+        <header class="topbar">
+            <div class="topbar-context"><span>RESTAURANT MANAGEMENT</span><span class="topbar-separator">/</span><strong>{% block breadcrumb %}Overview{% endblock %}</strong></div>
+            <div class="topbar-actions"><span class="today-label">{% now "D, d M Y" %}</span><a class="avatar" href="{% url 'restaurant:dashboard' %}" aria-label="Home">ET</a></div>
+        </header>
+        <div class="page-content">
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="message message-{{ message.tags }}">{{ message }}<button type="button" class="message-close" aria-label="Dismiss">×</button></div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+</div>
+<script src="{% static 'js/app.js' %}" defer></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

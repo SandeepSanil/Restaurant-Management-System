@@ -1,0 +1,27 @@
+{% extends "restaurant/base.html" %}
+{% block title %}Kitchen board{% endblock %}
+{% block breadcrumb %}Kitchen{% endblock %}
+{% block extra_head %}<meta http-equiv="refresh" content="60">{% endblock %}
+{% block content %}
+<section class="page-heading heading-with-action">
+    <div><p class="eyebrow">LIVE SERVICE VIEW</p><h1>Kitchen board</h1><p class="muted">New tickets first. This screen refreshes every minute.</p></div>
+    <a class="button button-light" href="{% url 'restaurant:kitchen' %}">↻ Refresh now</a>
+</section>
+<div class="kitchen-columns">
+    {% for column in kitchen_columns %}
+    <section class="kitchen-column">
+        <div class="kitchen-column-heading"><span class="status-indicator {{ column.name|lower }}"></span><h2>{{ column.name }}</h2><span class="count-pill">{{ column.orders|length }}</span></div>
+        {% for order in column.orders %}
+        <article class="kitchen-ticket">
+            <div class="ticket-head"><strong>#{{ order.order_id }}</strong><time>{{ order.order_date|date:"H:i"|default:"—" }}</time></div>
+            <p class="ticket-customer">{{ order.customer.customer_name|default:"Walk-in customer" }}</p>
+            <ul>{% for line in order.items.all %}<li><strong>{{ line.quantity }}×</strong> {{ line.item.item_name }}</li>{% endfor %}</ul>
+            <div class="ticket-total"><span>Total</span><strong>₹{{ order.total_amount|floatformat:2 }}</strong></div>
+            {% if column.name == "Pending" %}<form method="post" action="{% url 'restaurant:order_status_update' order.order_id %}">{% csrf_token %}<input type="hidden" name="status" value="Preparing"><input type="hidden" name="next" value="restaurant:kitchen"><button class="button button-primary button-full" type="submit">Start preparing</button></form>
+            {% elif column.name == "Preparing" %}<form method="post" action="{% url 'restaurant:order_status_update' order.order_id %}">{% csrf_token %}<input type="hidden" name="status" value="Completed"><input type="hidden" name="next" value="restaurant:kitchen"><button class="button button-dark button-full" type="submit">Mark completed</button></form>{% endif %}
+        </article>
+        {% empty %}<div class="empty-state"><span>No {{ column.name|lower }} orders.</span></div>{% endfor %}
+    </section>
+    {% endfor %}
+</div>
+{% endblock %}

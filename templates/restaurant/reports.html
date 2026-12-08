@@ -1,0 +1,16 @@
+{% extends "restaurant/base.html" %}
+{% block title %}Reports{% endblock %}
+{% block breadcrumb %}Reports{% endblock %}
+{% block content %}
+<section class="page-heading"><p class="eyebrow">KNOW YOUR BUSINESS</p><h1>Reports &amp; insights</h1><p class="muted">Performance calculated directly from your restaurant data.</p></section>
+<section class="stat-grid report-stats">
+    <article class="stat-card"><div class="stat-top"><span class="stat-icon green">↗</span><span class="stat-label">COMPLETED REVENUE</span></div><strong class="stat-money">₹{{ revenue|floatformat:2 }}</strong><span class="stat-caption">Completed orders only</span></article>
+    <article class="stat-card"><div class="stat-top"><span class="stat-icon dark">▤</span><span class="stat-label">ALL ORDERS</span></div><strong>{{ order_count }}</strong><span class="stat-caption">{{ completed_count }} completed</span></article>
+</section>
+<div class="report-grid">
+    <section class="content-panel"><div class="panel-heading"><div><h2>Popular menu items</h2><p class="muted">Total units recorded in order history</p></div></div><div class="table-wrap"><table><thead><tr><th>ITEM</th><th>CATEGORY</th><th>UNITS SOLD</th></tr></thead><tbody>{% for item in popular_items %}<tr><td class="table-primary">{{ item.item_name }}</td><td>{{ item.category.category_name|default:"—" }}</td><td><span class="count-pill">{{ item.units_sold }}</span></td></tr>{% empty %}<tr><td colspan="3" class="muted">No order item data yet.</td></tr>{% endfor %}</tbody></table></div></section>
+    <section class="content-panel"><div class="panel-heading"><div><h2>Menu by category</h2><p class="muted">Current category inventory</p></div></div><div class="table-wrap"><table><thead><tr><th>CATEGORY</th><th>ITEMS</th></tr></thead><tbody>{% for category in categories %}<tr><td class="table-primary">{{ category.category_name }}</td><td>{{ category.item_count }}</td></tr>{% empty %}<tr><td colspan="2" class="muted">No categories recorded.</td></tr>{% endfor %}</tbody></table></div></section>
+    <section class="content-panel"><div class="panel-heading"><div><h2>Daily order summary</h2><p class="muted">Order count and completed revenue by day</p></div></div><div class="table-wrap"><table><thead><tr><th>DATE</th><th>ORDERS</th><th>REVENUE</th></tr></thead><tbody>{% for row in daily %}<tr><td>{{ row.day|date:"d M Y"|default:"—" }}</td><td>{{ row.order_count }}</td><td class="amount">₹{{ row.revenue|default:0|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="3" class="muted">No orders recorded.</td></tr>{% endfor %}</tbody></table></div></section>
+    <section class="content-panel"><div class="panel-heading"><div><h2>Monthly revenue</h2><p class="muted">Completed order totals by month</p></div></div><div class="table-wrap"><table><thead><tr><th>MONTH</th><th>ORDERS</th><th>REVENUE</th></tr></thead><tbody>{% for row in monthly %}<tr><td>{{ row.month|date:"F Y"|default:"—" }}</td><td>{{ row.order_count }}</td><td class="amount">₹{{ row.revenue|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="3" class="muted">No completed orders recorded.</td></tr>{% endfor %}</tbody></table></div></section>
+</div>
+{% endblock %}
